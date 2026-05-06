@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+consent_log.jsonl
+subscribers.jsonl
+analytics.jsonl
+eval_count.json
+eval_test.json
+.claude/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+htmlcov/
+.coverage

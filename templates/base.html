@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="{% block meta_description %}Free planting risk assessment for corn and soybeans. Real-time weather, soil, and pest data — know before you plant.{% endblock %}" />
+  <title>{% block title %}Planting Predictor{% endblock %}</title>
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PlantSafe" />
+  <meta property="og:title" content="{% block og_title %}PlantSafe — Know before you plant{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}Free, real-time planting risk scores for corn and soybeans. Powered by USDA, NOAA, and NASA data.{% endblock %}" />
+  <meta property="og:url" content="{% block og_url %}https://plantsafe.app{% endblock %}" />
+  <meta property="og:image" content="{% block og_image %}https://plantsafe.app/static/img/og-card.png{% endblock %}" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PlantSafe — Know before you plant" />
+  <meta name="twitter:description" content="Free planting risk scores for corn &amp; soybeans. USDA + NOAA + NASA data." />
+  <meta name="twitter:image" content="https://plantsafe.app/static/img/og-card.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 4 4 7 4 10a4 4 0 0 1-8 0c0-3 1-6 4-10Z"/><path d="M12 12v10"/></svg>
+      </span>
+      <span class="brand-text">PlantSafe</span>
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="/" class="{% if active == 'home' %}active{% endif %}">Dashboard</a>
+      <a href="/map" class="{% if active == 'map' %}active{% endif %}">Map</a>
+      <a href="/methodology" class="{% if active == 'methodology' %}active{% endif %}">Methodology</a>
+      <a href="/blog" class="{% if active == 'blog' %}active{% endif %}">Blog</a>
+      <a href="/faq" class="{% if active == 'faq' %}active{% endif %}">FAQ</a>
+    </nav>
+    <button id="themeToggle" class="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+    </button>
+  </header>
+
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-line">
+      <span>Powered by free public data — Open-Meteo · USDA SSURGO · NWS · ISU ICM · OpenStreetMap</span>
+      <nav class="footer-nav" aria-label="Legal">
+        <a href="/terms">Terms</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="/privacy">Privacy</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="/methodology">Methodology</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="/faq">FAQ</a>
+      </nav>
+    </div>
+    <p class="footer-disclaimer">
+      <strong>Decision support, not professional advice.</strong>
+      PlantSafe outputs are heuristic estimates from third-party public data. They are not a guarantee
+      of any outcome. You are solely responsible for planting decisions. See the
+      <a href="/terms">Terms</a> for limitations of liability.
+    </p>
+  </footer>
+
+  <!-- Click-wrap consent gate. Shown on first visit and whenever the Terms/Privacy
+       effective date is bumped. Inert until JS shows it. -->
+  <div id="consentGate" class="consent-gate" hidden role="dialog" aria-modal="true"
+       aria-labelledby="consentTitle" aria-describedby="consentBody"
+       data-terms-version="{{ tos_version | default('2026-04-29') }}"
+       data-privacy-version="{{ privacy_version | default('2026-04-29') }}">
+    <div class="consent-card">
+      <h2 id="consentTitle">Before you continue</h2>
+      <div id="consentBody" class="consent-body">
+        <p><strong>PlantSafe is decision-support software, not professional advice.</strong>
+           Every output is a heuristic estimate from public data. It is not a guarantee, and field
+           conditions can differ from any model.</p>
+        <p>By continuing you confirm that you have read and accept our
+           <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and
+           <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>, and that you are
+           solely responsible for any planting, financial, or operational decisions you make.</p>
+        <label class="consent-check">
+          <input type="checkbox" id="consentCheck" />
+          <span>I have read and accept the Terms and Privacy Policy.</span>
+        </label>
+      </div>
+      <div class="consent-actions">
+        <a href="about:blank" id="consentDecline" class="btn ghost"
+           rel="noopener">Decline &amp; leave</a>
+        <button type="button" id="consentAccept" class="btn primary" disabled>Accept &amp; continue</button>
+      </div>
+      <p id="consentError" class="error" hidden></p>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/consent.js"></script>
+  <script>fetch('/api/pageview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:location.pathname})}).catch(function(){})</script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

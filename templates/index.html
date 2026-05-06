@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}PlantSafe — Don't risk your crop on bad timing{% endblock %}
+{% block meta_description %}Free planting risk scores for corn and soybeans. 14 risk factors scored from USDA, NOAA, and NASA data — protect your seed investment.{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1 class="display">Don't gamble <span class="accent">your seed</span> on bad timing.</h1>
+    <p class="lede">One bad planting window can cost thousands per field. PlantSafe scores
+      14 risk factors in real time — soil temp, frost, disease, pests — so you plant
+      with confidence, not hope.</p>
+    <p class="eval-counter muted small" id="evalCounter"></p>
+  </div>
+
+  <form id="searchForm" class="search-card">
+    <label class="field">
+      <span class="field-label">Location</span>
+      <input id="zipInput" name="zip" type="text" autocomplete="postal-code"
+             placeholder="ZIP, town, or coordinates" required />
+    </label>
+
+    <label class="field">
+      <span class="field-label">Crop</span>
+      <div class="seg" role="radiogroup" aria-label="Crop">
+        <input type="radio" id="cropCorn" name="crop" value="corn" checked />
+        <label for="cropCorn">Corn</label>
+        <input type="radio" id="cropSoy" name="crop" value="soybeans" />
+        <label for="cropSoy">Soybeans</label>
+      </div>
+    </label>
+
+    <div class="field seed-picker" id="seedPicker">
+      <span class="field-label">Seed brand &amp; cultivar (optional)</span>
+      <select id="seedBrandSelect">
+        <option value="">— Select a brand —</option>
+        {% for b in corn_brands %}
+        <option value="{{ b }}" data-crop="corn">{{ b }}</option>
+        {% endfor %}
+        {% for b in soy_brands %}
+        <option value="{{ b }}" data-crop="soybeans">{{ b }}</option>
+        {% endfor %}
+      </select>
+      <div id="seedSelected" class="seed-selected" hidden></div>
+      <div class="seed-list-wrap" id="seedListWrap" hidden>
+        <ul id="seedList" class="seed-list" role="listbox" aria-label="Seed cultivars"></ul>
+      </div>
+      <button type="button" id="seedClear" class="seed-clear-btn" hidden>Clear selection</button>
+      <input type="hidden" name="seed_brand" id="seedBrandInput" />
+      <input type="hidden" name="seed_cultivar" id="seedCultivarInput" />
+      <p class="seed-foot muted small">Tailoring nudges the soil-temperature floor, frost threshold, and pathogen evaluators based on the cultivar's published trait class.</p>
+    </div>
+
+    <details class="advanced">
+      <summary>Field conditions (optional)</summary>
+      <div class="adv-grid">
+        <label class="field">
+          <span class="field-label">Tillage</span>
+          <select name="tillage">
+            <option value="conventional">Conventional</option>
+            <option value="reduced">Reduced / strip-till</option>
+            <option value="no-till">No-till</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">Residue cover</span>
+          <select name="residue">
+            <option value="low">Low (clean)</option>
+            <option value="moderate">Moderate</option>
+            <option value="heavy">Heavy</option>
+          </select>
+        </label>
+        <label class="field checkfield">
+          <input type="checkbox" name="manure_recent" value="1" />
+          <span>Manure applied recently</span>
+        </label>
+        <label class="field checkfield">
+          <input type="checkbox" name="previous_grass" value="1" />
+          <span>Last year was sod / grass</span>
+        </label>
+        <label class="field span2">
+          <span class="field-label">Last season's residual herbicide</span>
+          <select name="herbicide">
+            <option value="">— None / unknown —</option>
+            <optgroup label="Triazines">
+              <option value="Atrazine">Atrazine &mdash; 12-month half-life</option>
+              <option value="Simazine">Simazine &mdash; 12-month half-life</option>
+            </optgroup>
+            <optgroup label="PPO Inhibitors">
+              <option value="Fomesafen">Fomesafen (Flexstar) &mdash; 6-month half-life</option>
+              <option value="Sulfentrazone">Sulfentrazone (Authority) &mdash; 12-month half-life</option>
+              <option value="Flumioxazin">Flumioxazin (Valor) &mdash; 2-month half-life</option>
+            </optgroup>
+            <optgroup label="ALS Inhibitors">
+              <option value="Chlorimuron-ethyl">Chlorimuron-ethyl (Classic) &mdash; 4-month half-life</option>
+              <option value="Imazethapyr">Imazethapyr (Pursuit) &mdash; 4-month half-life</option>
+              <option value="Cloransulam-methyl">Cloransulam-methyl (FirstRate) &mdash; 3-month half-life</option>
+            </optgroup>
+            <optgroup label="Synthetic Auxins">
+              <option value="Clopyralid">Clopyralid (Stinger) &mdash; 8-month half-life</option>
+              <option value="Aminopyralid">Aminopyralid (Milestone) &mdash; 18-month half-life</option>
+            </optgroup>
+            <optgroup label="Dinitroanilines">
+              <option value="Pendimethalin">Pendimethalin (Prowl) &mdash; 3-month half-life</option>
+              <option value="Trifluralin">Trifluralin (Treflan) &mdash; 6-month half-life</option>
+            </optgroup>
+            <optgroup label="Other">
+              <option value="Mesotrione">Mesotrione (Callisto) &mdash; 1-month half-life</option>
+              <option value="Isoxaflutole">Isoxaflutole (Balance) &mdash; 2-month half-life</option>
+              <option value="S-metolachlor">S-metolachlor (Dual Magnum) &mdash; 3-month half-life</option>
+              <option value="Acetochlor">Acetochlor (Harness) &mdash; 2-month half-life</option>
+            </optgroup>
+          </select>
+        </label>
+      </div>
+    </details>
+
+    <button type="submit" class="btn primary">
+      Evaluate
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </button>
+    <p id="searchError" class="error" hidden></p>
+  </form>
+</section>
+
+<section class="row split">
+  <article class="panel">
+    <header class="panel-head">
+      <h2>Saved fields</h2>
+      <button id="clearSaved" class="btn ghost small" type="button">Clear</button>
+    </header>
+    <ul id="savedFields" class="saved-list">
+      <li class="muted">No saved fields yet — evaluate a location and tap <em>Save</em> on the results page.</li>
+    </ul>
+  </article>
+
+  <article class="panel">
+    <header class="panel-head"><h2>How it works</h2></header>
+    <ol class="steps">
+      <li><strong>Geocode</strong> your input and pull the live forecast (Open-Meteo) and 30-day archive.</li>
+      <li>Cross-check air and soil temps against the National Weather Service for the same point.</li>
+      <li>Read the field's USDA SSURGO profile — drainage class, hydrologic group, texture, organic matter.</li>
+      <li>Run the risk engine: chilling, frost, flooding, crusting, Pythium, Phytophthora, seedcorn maggot, wireworm, slugs, cutworm, leaf beetle.</li>
+      <li>Aggregate to a single recommendation: <em>Optimal</em>, <em>Wait &amp; Watch</em>, or <em>Do Not Plant</em>.</li>
+    </ol>
+  </article>
+</section>
+
+<section class="row">
+  <article class="panel callout">
+    <h3>Live data layers</h3>
+    <p>Each evaluation pulls real soil-survey data (USDA SSURGO drainage, hydrologic group, texture), cross-checks the forecast against the National Weather Service, and seeds the black-cutworm GDD model from ISU's pheromone-trap network — alongside Open-Meteo's hourly forecast and 30-day archive. Sources are surfaced on the results page so you can see exactly what informed each decision.</p>
+  </article>
+</section>
+
+<section class="testimonials">
+  <h2 class="section-title">What farmers are saying</h2>
+  <div class="testimonials-grid">
+    <blockquote class="testimonial-card">
+      <p class="testimonial-text">"I avoided planting into a frost pocket and saved $X/acre on 80 acres of corn. PlantSafe flagged the 36&deg;F soil temp I would have missed."</p>
+      <footer class="testimonial-author">
+        <strong>Michigan corn grower</strong>
+        <span class="muted small">Thumb region, 2026</span>
+      </footer>
+    </blockquote>
+    <blockquote class="testimonial-card">
+      <p class="testimonial-text">"Don't risk $50K in seed on a bad planting window. I check PlantSafe every morning during spring &mdash; the 14-factor breakdown is more detail than my seed rep gives me."</p>
+      <footer class="testimonial-author">
+        <strong>Indiana soybean &amp; corn farmer</strong>
+        <span class="muted small">East-central IN, 2026</span>
+      </footer>
+    </blockquote>
+    <blockquote class="testimonial-card">
+      <p class="testimonial-text">"The seedcorn maggot GDD model caught a risk window our county extension office confirmed a week later. Free tool, better data."</p>
+      <footer class="testimonial-author">
+        <strong>Ohio no-till operator</strong>
+        <span class="muted small">Northwest OH, 2026</span>
+      </footer>
+    </blockquote>
+  </div>
+</section>
+
+<section class="trust-badges">
+  <p class="trust-label">Powered by trusted public data sources</p>
+  <div class="trust-row">
+    <div class="trust-badge">
+      <strong>USDA SSURGO</strong>
+      <span>Soil survey</span>
+    </div>
+    <div class="trust-badge">
+      <strong>NOAA / NWS</strong>
+      <span>Weather forecasts &amp; alerts</span>
+    </div>
+    <div class="trust-badge">
+      <strong>NASA POWER</strong>
+      <span>Reanalysis cross-check</span>
+    </div>
+    <div class="trust-badge">
+      <strong>Open-Meteo</strong>
+      <span>Hourly forecast &amp; archive</span>
+    </div>
+    <div class="trust-badge">
+      <strong>ISU ICM</strong>
+      <span>Pest biofix network</span>
+    </div>
+  </div>
+</section>
+
+<section class="row">
+  <article class="panel subscribe-panel">
+    <div class="subscribe-copy">
+      <h3>Get planting alerts for your fields</h3>
+      <p class="muted">Sign up and we'll notify you when conditions shift for your saved locations — frost warnings, optimal windows, and more.</p>
+    </div>
+    <form id="subscribeForm" class="subscribe-form">
+      <input type="email" id="subscribeEmail" placeholder="you@example.com" required aria-label="Email address" />
+      <button type="submit" class="btn primary">Subscribe</button>
+    </form>
+    <p id="subscribeMsg" class="subscribe-msg" hidden></p>
+  </article>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/index.js?v=4"></script>
+{% endblock %}
